@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIVEK'S AI SMART RESUME STUDIO</title>
+    <style>
+        @import url('https://googleapis.com');
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: #090d16; color: #f8fafc; padding: 20px; }
+        .top-bar {
+            max-width: 1100px; margin: 0 auto 20px; display: flex; justify-content: space-between;
+            align-items: center; border-bottom: 1px solid #1e293b; padding-bottom: 12px;
+        }
+        .top-bar h1 { font-size: 1.4rem; color: #38bdf8; }
+        .layout {
+            max-width: 1100px; margin: auto; display: grid;
+            grid-template-columns: 1fr 1.2fr; gap: 24px;
+        }
+        .editor {
+            background: #111827; padding: 22px; border-radius: 14px;
+            border: 1px solid #1f2937;
+        }
+        .editor h2 { font-size: 1.1rem; color: #38bdf8; margin-bottom: 14px; }
+        label { display: block; font-size: 0.82rem; color: #9ca3af; margin-bottom: 4px; }
+        input, textarea {
+            width: 100%; padding: 10px; margin-bottom: 12px; border-radius: 8px;
+            border: 1px solid #374151; background: #090d16; color: #fff; font-size: 0.9rem;
+        }
+        .btn-group { display: flex; gap: 10px; margin-top: 8px; }
+        .btn {
+            flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: 700;
+            cursor: pointer; font-size: 0.9rem; transition: 0.2s;
+        }
+        .btn-ai { background: linear-gradient(90deg, #8b5cf6, #3b82f6); color: #fff; }
+        .btn-print { background: #22c55e; color: #050811; }
+        .btn:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        /* Live Resume Paper Preview */
+        .resume-paper {
+            background: #ffffff; color: #0f172a; padding: 35px; border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6); min-height: 560px;
+        }
+        .r-header { border-bottom: 3px solid #0284c7; padding-bottom: 14px; margin-bottom: 18px; }
+        .r-header h1 { font-size: 1.9rem; color: #0f172a; letter-spacing: 0.5px; }
+        .r-role { color: #0284c7; font-weight: 700; font-size: 1rem; margin-top: 2px; }
+        .r-contact { font-size: 0.85rem; color: #475569; margin-top: 6px; }
+        .r-section { margin-bottom: 18px; }
+        .r-section h3 {
+            font-size: 0.95rem; text-transform: uppercase; color: #0284c7;
+            border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 8px;
+        }
+        .r-section p { font-size: 0.9rem; line-height: 1.6; color: #334155; }
+        .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+        .skill-pill {
+            background: #e0f2fe; color: #0369a1; padding: 4px 12px;
+            border-radius: 20px; font-size: 0.82rem; font-weight: 600;
+        }
+
+        @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+        @media print {
+            body { background: #fff; padding: 0; }
+            .top-bar, .editor { display: none !important; }
+            .layout { display: block; }
+            .resume-paper { box-shadow: none; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <h1>📄 VIVEK'S AI SMART RESUME STUDIO</h1>
+        <span style="color:#94a3b8; font-size:0.85rem;">Live Preview + Instant PDF Export</span>
+    </div>
+
+    <div class="layout">
+        <div class="editor">
+            <h2>✍️ Enter Your Details</h2>
+            <label>Full Name</label>
+            <input type="text" id="inName" value="Vivek Kumar" oninput="updateCV()">
+
+            <label>Target Job Role</label>
+            <input type="text" id="inRole" value="AI & Full-Stack Web Developer" oninput="updateCV()">
+
+            <label>Location & Portfolio Link</label>
+            <input type="text" id="inContact" value="Uttar Pradesh, India | ://tinyurl.com" oninput="updateCV()">
+
+            <label>Skills (Comma separated)</label>
+            <input type="text" id="inSkills" value="HTML5, CSS3, JavaScript, Python, Agentic AI, C++, GitHub" oninput="updateCV()">
+
+            <label>Professional Summary</label>
+            <textarea id="inSummary" rows="3" oninput="updateCV()">Passionate AI & Web Developer skilled in building responsive web applications, bilingual Voice AI assistants, and autonomous Python workflows.</textarea>
+
+            <label>Key Live Projects</label>
+            <textarea id="inProjects" rows="3" oninput="updateCV()">• Vivek Smart Voice AI: Bilingual Hindi-English voice assistant with live web search.
+• Apex Fitness & AI Coach: Smart health & nutrition web platform.</textarea>
+
+            <div class="btn-group">
+                <button class="btn btn-ai" onclick="aiPolish()">✨ AI AUTO-ENHANCE</button>
+                <button class="btn btn-print" onclick="window.print()">📥 DOWNLOAD PDF</button>
+            </div>
+        </div>
+
+        <div class="resume-paper">
+            <div class="r-header">
+                <h1 id="outName">Vivek Kumar</h1>
+                <div class="r-role" id="outRole">AI & Full-Stack Web Developer</div>
+                <div class="r-contact" id="outContact">Uttar Pradesh, India | ://tinyurl.com</div>
+            </div>
+
+            <div class="r-section">
+                <h3>Professional Summary</h3>
+                <p id="outSummary"></p>
+            </div>
+
+            <div class="r-section">
+                <h3>Technical Skills</h3>
+                <div class="skill-tags" id="outSkills"></div>
+            </div>
+
+            <div class="r-section">
+                <h3>Featured Projects</h3>
+                <p id="outProjects" style="white-space: pre-line;"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateCV() {
+            document.getElementById("outName").textContent = document.getElementById("inName").value;
+            document.getElementById("outRole").textContent = document.getElementById("inRole").value;
+            document.getElementById("outContact").textContent = document.getElementById("inContact").value;
+            document.getElementById("outSummary").textContent = document.getElementById("inSummary").value;
+            document.getElementById("outProjects").textContent = document.getElementById("inProjects").value;
+
+            const skillsArr = document.getElementById("inSkills").value.split(",");
+            const skillBox = document.getElementById("outSkills");
+            skillBox.innerHTML = "";
+            skillsArr.forEach(s => {
+                if (s.trim()) {
+                    skillBox.innerHTML += `<span class="skill-pill">${s.trim()}</span>`;
+                }
+            });
+        }
+
+        function aiPolish() {
+            const role = document.getElementById("inRole").value;
+            document.getElementById("inSummary").value =
+                `Results-driven ${role} with hands-on experience in designing modern web apps, integrating AI automation, and deploying scalable live projects with precision.`;
+            updateCV();
+            alert("✨ AI ने आपका Summary और भी प्रोफेशनल बना दिया है!");
+        }
+
+        updateCV();
+    </script>
+</body>
+</html>
